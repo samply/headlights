@@ -9,7 +9,7 @@ Each project is one Docker Compose template, `<project>/compose.yaml.j2`. The
 
 | Project | Explorers | Sites |
 |---|---|---|
-| `dktk` | lens3, lens2 (DKTK explorer) | one, with test patients from `dktk/testdata` |
+| `dktk` | lens3, lens2 (DKTK explorer) | one, with generated test patients from obds2fhir's test data generator |
 | `dhki` | lens3, lens2 (DHKI explorer) | one, empty by default |
 | `bbmri` | lens2 (Sample Locator) with prism | `bbmri` with bbmri-fhir-gen data, `miabis` with MIABIS-on-FHIR data |
 | `eucaim` | lens2 (EUCAIM explorer) | `chaimeleon` and `procanceri`, each answering with canned OMOP responses |
@@ -95,8 +95,8 @@ A site's Blaze is filled by `load-<blaze>` (`lib/blaze.j2`) from test data:
 
 - a directory in the project, or
 - a volume, filled by a one-shot service of the same name that writes the test
-  data and exits. It can copy it out of an image (dhki), generate it
-  (bbmri), or download it.
+  data and exits. It can copy it out of an image (dhki), generate it (dktk,
+  bbmri), or download it.
 
 Either way, the test data looks like this:
 

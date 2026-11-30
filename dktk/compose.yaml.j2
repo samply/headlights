@@ -56,7 +56,14 @@ services:
       ENDPOINT_URL: {{ net.url("blaze", "/fhir/") }}
       OBFUSCATE: "no"
 {{ blaze.server("blaze") }}
-{{ blaze.loader("blaze", source="./testdata") }}
+
+  testdata:
+    image: {{ image.ref("ghcr.io/samply/obds2fhir-testdata", images.testdata) }}
+    {{ service.head("testdata") }}
+    command: ["dktk", "--seed", "1", "--out", "/testdata"]
+    volumes:
+      - testdata:/testdata
+{{ blaze.loader("blaze", source="testdata") }}
 
 {{ beam.network({"central": ["lens", "spot"], "test": ["focus"]}) }}
 
@@ -64,6 +71,9 @@ services:
 
 {{ tests.spot_query("spot") }}
 
+{{ tests.expected("lens3", site="test", source="testdata") }}
+
 volumes:
 {{ beam.volumes() }}
 {{- blaze.volumes() }}
+  testdata:
