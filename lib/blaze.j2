@@ -1,7 +1,4 @@
-{#- A Blaze and the test data for it. Test data is FHIR bundles (*.json, *.xml) in
-    the project's testdata/ directory, or from a producer, a one-shot service that
-    writes them to a volume of its own name and exits. The loader uploads them to
-    the Blaze, see testdata/load.sh. -#}
+{#- A Blaze and the test data for it. -#}
 {% import "net.j2" as net %}
 {% import "service.j2" as service %}
 {% import "image.j2" as image %}
@@ -31,9 +28,8 @@
 {%- endfor %}
 {%- endmacro %}
 
-{#- Loads test data into the Blaze `name` from `source`: a path starting with ./ is
-    a directory in the project, anything else a volume, filled by the producer of
-    the same name -#}
+{#- Loads test data into the Blaze `name` from `source`, a directory (./…) or a
+    volume that a one-shot service of the same name fills before it exits. -#}
 {% macro loader(name, source) %}
   load-{{ name }}:
     image: alpine:latest

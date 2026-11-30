@@ -1,5 +1,5 @@
 # A container that runs one headlights project on its own podman, so stacks
-# can run side by side without sharing host ports. See README.md.
+# can run side by side without sharing host ports.
 FROM quay.io/podman/stable
 
 ARG COMPOSE_VERSION=5.7.0

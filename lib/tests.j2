@@ -20,6 +20,18 @@
       - {{ net.url(lens) }}
 {%- endmacro %}
 
+{#- The site's answers through lens3's API must be what its test data's
+    expected.json says. `source` is the site's test data directory. -#}
+{% macro expected(lens, site, source, timeout=600) %}
+  test-expected-{{ site }}:
+    image: alpine:latest
+    {{ service.head("test-expected-" ~ site, test=true) }}
+    volumes:
+      - ../lib/tests:/tests:ro
+      - {{ (source ~ ":/testdata:ro") | tojson }}
+    entrypoint: ["sh", "-c", "apk add -q --no-cache curl jq && /tests/retry.sh {{ timeout }} /tests/expected.sh \"$$0\" \"$$1\" /testdata/expected.json", {{ net.url(lens) }}, {{ site | tojson }}]
+{%- endmacro %}
+
 {#- A query through spot must succeed at every site: `query` (the JSON spot passes
     on), or by default an empty AST query -#}
 {% macro spot_query(spot, query=none, timeout=600) %}
