@@ -63,7 +63,7 @@ services:
     {{ service.head("testdata") }}
     volumes:
       - testdata:/testdata
-    entrypoint: ["sh", "-c", "rm -rf /testdata/* && cp /app/testdata/dic-test-patients.json /app/testdata/loader-test-patients.xml /testdata/"]
+    entrypoint: ["sh", "-c", "rm -rf /testdata/* && mkdir /testdata/bundles && cp /app/testdata/dic-test-patients.json /app/testdata/loader-test-patients.xml /testdata/bundles/"]
     user: root
 {{ blaze.loader("blaze", source="testdata") }}
 
