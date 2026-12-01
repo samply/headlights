@@ -46,7 +46,6 @@ jobs:
           - bbmri
           - eucaim
           - siorgp
-          - dhki
           - mnpoc
     steps:
       - uses: actions/download-artifact@v8
