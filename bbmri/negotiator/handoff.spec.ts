@@ -65,7 +65,7 @@ for (const [scenarioIndex, scenario] of scenarios.entries()) {
         `retry ${testInfo.retry}; update negotiator/setup.mjs`);
     }
 
-    // Safety net against the stale-base-image hazard: an old Locator silently falls back to
+    // Safety net against a stale Locator image: an old Locator silently falls back to
     // options-test.json's negotiateOptions, which would file the handoff on the acceptance
     // Negotiator with a committed credential. Nothing outside localhost may be contacted.
     await page.context().route(/^https?:\/\/(?!localhost[:/])/, route => route.abort());
@@ -130,11 +130,11 @@ for (const [scenarioIndex, scenario] of scenarios.entries()) {
       page.getByRole('button', { name: 'Negotiate with biobanks', exact: true }).click(),
     ]).catch((error: unknown) => {
       // A handoff that never arrives usually means the POST went to a non-localhost Negotiator
-      // and was aborted by the guard above: the base Locator image is stale.
+      // and was aborted by the guard above: the Locator image is stale.
       throw new Error(
         `handoff POST still pending after ${handoffTimeout}ms ` +
           `(${error instanceof Error ? error.message : String(error)}); ` +
-          'an aborted non-localhost handoff means the base Locator image is stale',
+          'an aborted non-localhost handoff means the Locator image is stale',
         { cause: error });
     });
     const payload = handoffRequest.postDataJSON();

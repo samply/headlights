@@ -1,0 +1,16 @@
+{
+  "siteMappings": {
+    "biobank-a": {
+      "displayName": "Headlights Biobank A",
+      "collectionId": "bbmri-eric:ID:DE_HEADLIGHTS_A:collection:reserve"
+    },
+    "biobank-b": {
+      "displayName": "Headlights Biobank B",
+      "collectionId": "bbmri-eric:ID:DE_HEADLIGHTS_B:collection:fallback"
+    }
+  },
+  "negotiateOptions": {
+    "url": "http://localhost:8090/api/v3/requests",
+    "authorizationHeader": ""
+  }
+}

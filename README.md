@@ -184,13 +184,12 @@ and any database that applied the previous seed then refuses to start with
 `Migration checksum mismatch for migration version 1000` — that means the
 reset was skipped, not that the fixtures are broken.
 
-The Locator runs from a child image (`negotiator/locator.Dockerfile`) of the
-image `images.lens2` names, which only replaces its `CMD` with an entrypoint
-loading the fixture-generated options into `PUBLIC_LENS_OPTIONS` before the
-server starts: Compose cannot interpolate file contents into an environment
-variable, and the options live in a volume, not on the host.
-`DIRECTORY_GRAPHQL_ENDPOINT` is a plain environment variable pointing at the
-Directory fixture.
+The Locator runs from its published image. The template passes it
+`negotiator/locator-options.json` as `PUBLIC_LENS_OPTIONS` (the Headlights
+sites' mappings and the local Negotiator) and points `DIRECTORY_GRAPHQL_ENDPOINT`
+at the Directory fixture. `fixtures.test.mjs` checks the options file against
+`fixtures.json`; after changing the sites, regenerate it from `locatorOptions()`
+in `fixtures.mjs`.
 
 In the container (see below), add the file to `HEADLIGHTS_CONFIG`, which the
 image already contains: `-e HEADLIGHTS_CONFIG=/config.yaml:/headlights/bbmri/negotiator.yaml`.

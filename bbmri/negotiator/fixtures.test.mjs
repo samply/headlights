@@ -10,6 +10,12 @@ import {
   sites, scenarios, fhirBundle, locatorOptions, directoryCollections, expectedHandoffIds,
 } from './fixtures.mjs';
 
+test('locator-options.json, which the template passes to the Locator, matches fixtures.json', () => {
+  const checkedIn = JSON.parse(readFileSync(new URL('./locator-options.json', import.meta.url), 'utf8'));
+  assert.deepEqual(checkedIn, locatorOptions(),
+    'regenerate locator-options.json from locatorOptions() in fixtures.mjs');
+});
+
 test('search Custodians and Locator fallbacks resolve to the seeded biobanks', () => {
   const options = locatorOptions();
   for (const site of sites) {

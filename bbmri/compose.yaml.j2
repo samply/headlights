@@ -19,24 +19,10 @@
 {% set sites = (["bbmri", "miabis", "generated"] + headlights_sites) | join(",") %}
 services:
   lens2:
-{%- if negotiator %}
-    # The Locator image with an entrypoint that loads the fixture-generated
-    # PUBLIC_LENS_OPTIONS before the server starts
-    image: bbmri-locator-negotiator:local
-    build:
-      context: ./negotiator
-      dockerfile: locator.Dockerfile
-      args:
-        BASE: {{ image.ref("samply/bbmri-sample-locator", images.lens2) }}
-    pull_policy: build
-{%- else %}
     image: {{ image.ref("samply/bbmri-sample-locator", images.lens2) }}
-{%- endif %}
     {{ service.head("lens2") }}
 {%- if negotiator %}
     depends_on:
-      negotiator-fixtures:
-        condition: service_completed_successfully
       directory-fixture:
         condition: service_healthy
 {%- endif %}
@@ -47,9 +33,11 @@ services:
       PUBLIC_SPOT_URL: http://localhost:{{ services.spot.port }}
 {%- if negotiator %}
       PUBLIC_ENVIRONMENT: test
+      # Merged shallowly over options-test.json: the Headlights sites' mappings
+      # and the local Negotiator. fixtures.test.mjs checks the file against
+      # fixtures.json.
+      PUBLIC_LENS_OPTIONS: {% filter trim | tojson %}{% include "negotiator/locator-options.json" %}{% endfilter %}
       DIRECTORY_GRAPHQL_ENDPOINT: http://directory-fixture:8070/graphql
-    volumes:
-      - negotiator-fixtures:/fixtures:ro
     healthcheck:
       test: [CMD, node, -e, "fetch('http://localhost:{{ services.lens2.port }}/search').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
       interval: 5s
@@ -151,8 +139,7 @@ services:
   # provider on 4011.
 
   # One-shot: expands negotiator/fixtures.json into the negotiator-fixtures
-  # volume, seeding the Negotiator database and generating the Locator's
-  # options and the OIDC users.
+  # volume: the Negotiator database's seed and the OIDC users.
   negotiator-fixtures:
     image: node:22-alpine
     {{ service.head("negotiator-fixtures") }}
