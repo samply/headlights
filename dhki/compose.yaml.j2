@@ -57,20 +57,21 @@ services:
       OBFUSCATE: "no"
 {{ blaze.server("blaze") }}
 
-  # The image has the test patients but no curl, so it only hands them over
+  # Generates the bundles at startup from the seeded script: the same inputs
+  # give the same files, so the loader skips loading on unchanged starts
   testdata:
-    image: {{ image.ref("docker.verbis.dkfz.de/hki/research-db-data-loader", images.testdata) }}
+    image: python:3-alpine
     {{ service.head("testdata") }}
     volumes:
       - testdata:/testdata
-    entrypoint: ["sh", "-c", "rm -rf /testdata/* && mkdir /testdata/bundles && cp /app/testdata/dic-test-patients.json /app/testdata/loader-test-patients.xml /testdata/bundles/"]
-    user: root
+      - ./testdata/generate.py:/generate.py:ro
+    entrypoint: ["python", "/generate.py", "--out-dir", "/testdata/bundles"]
 {{ blaze.loader("blaze", source="testdata") }}
 
 {{ beam.network({"central": ["lens", "spot"], "test": ["focus"]}) }}
 
 {{ tests.lens_query("lens3") }}
-
+{{ tests.expected("lens3", "test", source="./testdata") }}
 {{ tests.spot_query("spot") }}
 
 volumes:
