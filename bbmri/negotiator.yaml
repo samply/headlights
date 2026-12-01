@@ -10,19 +10,6 @@
 
 negotiator: true
 
-images:
-  # The Locator reads PUBLIC_LENS_OPTIONS and DIRECTORY_GRAPHQL_ENDPOINT at
-  # runtime since this change reached main, not yet in a release. Drop this
-  # line once a release has them, so the Negotiator tests run :latest too.
-  lens2: main
-  # Focus 0.26 renamed the Custodian stratifier to "Custodian-specimen" before
-  # Lens learned to read it: with 0.26+ both Headlights biobanks degrade to their
-  # fallback collection and the handoff assertions fail. Pinned for these two
-  # sites only, so the other sites keep testing focus main. Drop the pins once a
-  # Lens release reading the new name has shipped and the Locator has picked it up.
-  focus-biobank-a: samply/focus:0.25.1
-  focus-biobank-b: samply/focus:0.25.1
-
 services:
   # Baked into the handoff URL that the spec asserts and Playwright's baseURL;
   # the Negotiator's CORS setting follows it. 8090 (the Negotiator) and 4011

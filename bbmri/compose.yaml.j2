@@ -87,8 +87,7 @@ services:
 {% for site in sites | split(",") %}
 
   focus-{{ site }}:
-    # images.focus-<site> pins one site's focus, as negotiator.yaml does
-    image: {{ image.ref("samply/focus", images["focus-" ~ site] | default(images.focus)) }}
+    image: {{ image.ref("samply/focus", images.focus) }}
     {{ service.head("focus-" ~ site) }}
     # Until its proxy is up
     restart: on-failure

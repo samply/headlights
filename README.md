@@ -128,15 +128,8 @@ next to the stack's usual three sites, and only the Directory metadata is a
 fixture. Negotiator and its frontend are pinned to 3.23.0 because the
 assertions couple to its handoff API and rendered markup.
 
-`negotiator.yaml` also changes three things about the rest of the stack, each
-explained in the file:
-
-- The Locator runs `:main` instead of `:latest`, until a release reads
-  `PUBLIC_LENS_OPTIONS` and `DIRECTORY_GRAPHQL_ENDPOINT`.
-- The Locator listens on port 3000 instead of 28001.
-- Focus is pinned to 0.25.1 for the two Headlights biobanks only
-  (`images.focus-<site>`), because 0.26 renamed the Custodian stratifier before
-  Lens learned the new name. The other sites stay on focus `main`.
+`negotiator.yaml` also moves the Locator from port 28001 to 3000, as explained
+in the file.
 
 Pass the file to every command, `down` included: without it, compose knows
 nothing of the Negotiator's services and leaves their containers and volumes
