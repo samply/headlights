@@ -25,6 +25,8 @@ interface ScenarioFixture {
 
 const { sites, scenarios } = fixtures as { sites: SiteFixture[]; scenarios: ScenarioFixture[] };
 const negotiatorOrigin = 'http://localhost:8090';
+// Set by the test-handoff service from the Locator's configured port
+const locatorOrigin = process.env.LOCATOR_URL;
 const requestEndpoint = `${negotiatorOrigin}/api/v3/requests`;
 
 /** Specimens per site matching the scenario's filter, as the results table should show them. */
@@ -54,7 +56,8 @@ for (const [scenarioIndex, scenario] of scenarios.entries()) {
     // the top of the file. Under the plain playwright.config.ts it skips the
     // whole suite instead of failing, since that config has no metadata.
     test.skip(!testInfo.config.metadata.negotiator,
-      'Requires the bbmri stack with negotiator.yaml and playwright.negotiator.config.ts');
+      'Requires the bbmri stack and playwright.negotiator.config.ts');
+    if (!locatorOrigin) throw new Error('LOCATOR_URL is not set; run the suite through the test-handoff service');
 
     // setup.mjs mints one OIDC user per project × scenario × retry (retries 0-2). An
     // unexpected project name or retry index would otherwise surface as a confusing OIDC
@@ -143,7 +146,7 @@ for (const [scenarioIndex, scenario] of scenarios.entries()) {
       body: JSON.stringify(payload, null, 2), contentType: 'application/json',
     });
     expect(handoffResponse.status()).toBe(201);
-    expect(payload.url).toBe('http://localhost:3000');
+    expect(payload.url).toBe(locatorOrigin);
     // The Negotiator stores the query with the request, so the handoff must carry it.
     if (scenario.filterSampleType !== null) {
       expect(payload.humanReadable).toContain(`sample_kind EQUALS ${scenario.filterSampleType}`);

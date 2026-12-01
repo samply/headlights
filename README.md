@@ -11,7 +11,7 @@ Each project is one Docker Compose template, `<project>/compose.yaml.j2`. The
 |---|---|---|
 | `dktk` | lens3, lens2 (DKTK explorer) | one, with test patients from `dktk/testdata` |
 | `dhki` | lens3, lens2 (DHKI explorer) | one, empty by default |
-| `bbmri` | lens2 (Sample Locator) with prism; with `bbmri/negotiator.yaml`, also the Negotiator | `bbmri` with bbmri-fhir-gen data, `miabis` with MIABIS-on-FHIR data; with `bbmri/negotiator.yaml`, also the two Headlights biobanks with small fixtures |
+| `bbmri` | lens2 (Sample Locator) with prism, handing over to the Negotiator | `bbmri` with bbmri-fhir-gen data, `miabis` with MIABIS-on-FHIR data, and two Headlights biobanks with small fixtures |
 | `eucaim` | lens2 (EUCAIM explorer) | `chaimeleon` and `procanceri`, each answering with canned OMOP responses |
 | `siorgp` | the organoid dashboard (public and internal) | one, with Blaze and its SQL tables (fhir2sql) |
 | `mnpoc` | lens3 | none: it queries YAASB, which is not part of the stack yet |
@@ -119,8 +119,8 @@ that several projects share are macros in `lib/tests.j2`.
 
 ## Negotiator
 
-The config file `bbmri/negotiator.yaml` adds the Negotiator to the bbmri stack
-and tests the complete Locator-to-Negotiator handoff: the search, the
+The bbmri stack includes the Negotiator and tests the complete
+Locator-to-Negotiator handoff: the search, the
 selection, the handoff request, the redirect, the OIDC login, and the resulting
 draft in the Negotiator's GUI. Search runs against two small Headlights
 biobanks, `biobank-a` and `biobank-b`, from `bbmri/negotiator/fixtures.json`,
@@ -128,29 +128,24 @@ next to the stack's usual three sites, and only the Directory metadata is a
 fixture. Negotiator and its frontend are pinned to 3.23.0 because the
 assertions couple to its handoff API and rendered markup.
 
-`negotiator.yaml` also moves the Locator from port 28001 to 3000, as explained
-in the file.
-
-Pass the file to every command, `down` included: without it, compose knows
-nothing of the Negotiator's services and leaves their containers and volumes
-behind.
-
 ```bash
-./headlights -c bbmri/negotiator.yaml bbmri up -d --pull always
-./headlights -c bbmri/negotiator.yaml bbmri test
+./headlights bbmri up -d --pull always
+./headlights bbmri test
 ```
 
 `test` runs bbmri's own tests and then the browser test. Like the other tests,
 it starts no part of the stack: the browser test waits, for up to 15 minutes,
 until the Locator, the Negotiator, and a Spot query to every site answer, so it
 can run right after `up`, but not without it. Open
-http://localhost:3000/search/, select either or both Headlights biobanks,
+http://localhost:28001/search/, select either or both Headlights biobanks,
 click **Negotiate with biobanks**, and log in as `Researcher` with password
 `researcher`. The Negotiator at http://localhost:8090 turns the handoff into a
 draft. All accounts and data are local test fixtures. Use these localhost URLs
-exactly: the OIDC redirect and the discovery registration depend on them, and
-Negotiator strips the port when matching the Locator's `http://localhost:3000`
-against the seeded `http://localhost`. The other three sites appear in the
+exactly: the OIDC redirect and the discovery registration depend on them.
+Negotiator strips the port when matching the Locator's origin against the
+seeded `http://localhost`, so the Locator's port is free to change; the browser
+test reads it from `LOCATOR_URL`. The gateway's 8090 and the OIDC provider's
+4011 are fixed, baked into the redirect URIs and the tokens' issuer. The other three sites appear in the
 Locator too, but only the Headlights biobanks are known to the Negotiator.
 
 `bbmri/negotiator/fixtures.json` is the single source of truth for the FHIR
@@ -173,7 +168,7 @@ screenshots, the handoff payload, and the report — land in
 Reset with `down -v` before repeating a failed run or after changing fixtures:
 
 ```bash
-./headlights -c bbmri/negotiator.yaml bbmri down -v
+./headlights bbmri down -v
 ```
 
 That deletes the project's volumes, including the Negotiator's drafts and
@@ -190,9 +185,6 @@ sites' mappings and the local Negotiator) and points `DIRECTORY_GRAPHQL_ENDPOINT
 at the Directory fixture. `fixtures.test.mjs` checks the options file against
 `fixtures.json`; after changing the sites, regenerate it from `locatorOptions()`
 in `fixtures.mjs`.
-
-In the container (see below), add the file to `HEADLIGHTS_CONFIG`, which the
-image already contains: `-e HEADLIGHTS_CONFIG=/config.yaml:/headlights/bbmri/negotiator.yaml`.
 
 ## Container
 

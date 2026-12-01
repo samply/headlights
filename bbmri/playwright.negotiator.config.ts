@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 // Runs the Negotiator handoff suite against the stack started with
-// `./headlights -c bbmri/negotiator.yaml bbmri up`, inside the test-handoff service.
+// `./headlights bbmri up`, inside the test-handoff service, which sets LOCATOR_URL.
 export default defineConfig({
   testDir: './negotiator',
   testMatch: 'handoff.spec.ts',
@@ -15,7 +15,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: [['html', { outputFolder: 'playwright-report', open: 'never' }]],
   use: {
-    baseURL: 'http://localhost:3000',
+    baseURL: process.env.LOCATOR_URL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

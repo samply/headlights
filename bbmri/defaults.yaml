@@ -1,6 +1,3 @@
-# Set by negotiator.yaml, which adds the Negotiator and its two sites
-negotiator: false
-
 images:
   lens2: latest
   prism: main
@@ -14,7 +11,7 @@ services:
     port: 28083
   proxy-generated:
     port: 28084
-  # The Headlights biobanks, with negotiator.yaml
+  # The Headlights biobanks, from negotiator/fixtures.json
   proxy-biobank-a:
     port: 28085
   proxy-biobank-b:
@@ -29,3 +26,10 @@ services:
     port: 28093
   blaze-biobank-b:
     port: 28094
+  # The two Negotiator services the browser uses. Fixed: 8090 is baked into the
+  # gateway's nginx.conf and the OIDC redirect URIs, 4011 into the tokens'
+  # issuer and the OIDC proxy.
+  negotiator-gateway:
+    port: 8090
+  negotiator-oidc:
+    port: 4011

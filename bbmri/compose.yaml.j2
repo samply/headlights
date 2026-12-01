@@ -1,13 +1,11 @@
-{#- BBMRI: the lens2 Sample Locator with spot and prism, querying three sites:
+{#- BBMRI: the lens2 Sample Locator with spot and prism, querying five sites:
     bbmri and miabis with fixed test patients in the BBMRI.de and the
-    MIABIS-on-FHIR format (focus with CQL_FLAVOUR=miabis), and generated with
-    data from bbmri-fhir-gen.
-
-    With `negotiator: true` (see negotiator.yaml), it adds two small Headlights
-    biobanks from negotiator/fixtures.json, Negotiator 3.23 with its real
-    frontend, PostgreSQL database and OIDC provider, and a browser test (profile
-    `test`) driving the complete handoff, including the OIDC login. Only the
-    Directory metadata is a fixture. -#}
+    MIABIS-on-FHIR format (focus with CQL_FLAVOUR=miabis), generated with data
+    from bbmri-fhir-gen, and the two small Headlights biobanks from
+    negotiator/fixtures.json. The Locator hands selections over to Negotiator
+    3.23 with its real frontend, PostgreSQL database and OIDC provider, and a
+    browser test (profile `test`) drives the complete handoff, including the
+    OIDC login. Only the Directory metadata is a fixture. -#}
 {% import "../lib/net.j2" as net %}
 {% import "../lib/service.j2" as service %}
 {% import "../lib/image.j2" as image %}
@@ -15,23 +13,20 @@
 {% import "../lib/blaze.j2" as blaze %}
 {% import "../lib/tests.j2" as tests %}
 {#- The Headlights biobanks' IDs must match negotiator/fixtures.json -#}
-{% set headlights_sites = ["biobank-a", "biobank-b"] if negotiator else [] %}
+{% set headlights_sites = ["biobank-a", "biobank-b"] %}
 {% set sites = (["bbmri", "miabis", "generated"] + headlights_sites) | join(",") %}
 services:
   lens2:
     image: {{ image.ref("samply/bbmri-sample-locator", images.lens2) }}
     {{ service.head("lens2") }}
-{%- if negotiator %}
     depends_on:
       directory-fixture:
         condition: service_healthy
-{%- endif %}
     environment:
       HOST: 0.0.0.0
       PORT: {{ services.lens2.port | string | tojson }}
       # The browser reaches Spot through the host, so this URL is literal
       PUBLIC_SPOT_URL: http://localhost:{{ services.spot.port }}
-{%- if negotiator %}
       PUBLIC_ENVIRONMENT: test
       # Merged shallowly over options-test.json: the Headlights sites' mappings
       # and the local Negotiator. fixtures.test.mjs checks the file against
@@ -43,7 +38,6 @@ services:
       interval: 5s
       timeout: 5s
       retries: 30
-{%- endif %}
 
   spot:
     image: {{ image.ref("samply/rustyspot", images.spot) }}
@@ -115,11 +109,7 @@ services:
 {{ blaze.loader("blaze-miabis", source="./testdata/miabis") }}
 {{ blaze.loader("blaze-generated", source="testdata-generated") }}
 
-{% if negotiator -%}
 {{ beam.network({"central": ["spot", "prism"], "bbmri": ["focus"], "miabis": ["focus"], "generated": ["focus"], "biobank-a": ["focus"], "biobank-b": ["focus"]}) }}
-{%- else -%}
-{{ beam.network({"central": ["spot", "prism"], "bbmri": ["focus"], "miabis": ["focus"], "generated": ["focus"]}) }}
-{%- endif %}
 
 {{ tests.spot_query("spot") }}
 
@@ -131,7 +121,6 @@ services:
       - ../lib/tests:/tests:ro
       - ./counts-test.sh:/counts-test.sh:ro
     entrypoint: ["sh", "-c", "apk add -q --no-cache bash curl jq && /tests/retry.sh 600 bash /counts-test.sh \"$$0\"", {{ net.url("spot") }}]
-{%- if negotiator %}
 
   # The Negotiator services address each other by service name, so none of them
   # publishes a port except the two the browser uses, whose URLs are baked into
@@ -298,6 +287,8 @@ services:
     working_dir: /test
     environment:
       - CI=${CI:-}
+      # The handoff's origin, which the spec asserts and Playwright's baseURL
+      - LOCATOR_URL=http://localhost:{{ services.lens2.port }}
     volumes:
       - ../lib/tests:/tests:ro
       - ./negotiator:/test/negotiator:ro
@@ -314,16 +305,13 @@ services:
         http://localhost:{{ services.spot.port }}
         && npm i @playwright/test@1.59.1
         && npx playwright test --config playwright.negotiator.config.ts
-{%- endif %}
 
 volumes:
 {{ beam.volumes() }}
 {{- blaze.volumes() }}
   testdata-generated:
-{%- if negotiator %}
 {%- for site in headlights_sites %}
   fixtures-{{ site }}:
 {%- endfor %}
   negotiator-fixtures:
   negotiator-db:
-{%- endif %}
