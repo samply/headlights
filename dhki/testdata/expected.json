@@ -1,0 +1,197 @@
+{
+  "cases": [
+    {
+      "name": "all patients",
+      "query": {
+        "kind": "match-all"
+      },
+      "expected": {
+        "counts": {
+          "patients": 100
+        },
+        "stratifiers": {
+          "gender": {
+            "female": 35,
+            "male": 43,
+            "unknown": 22
+          },
+          "specimen_type": {
+            "Blood": 29,
+            "Bronchoscopy": 27,
+            "DLA": 26,
+            "Healthy Tissue": 21,
+            "Tumor Tissue": 31
+          },
+          "department": {
+            "UMM/ 3. Medizinische Klinik/ TTZ": 38,
+            "UMM/ Klinik für Strahlentherapie und Radioonkologie": 41,
+            "UMM/ Klinik für Urologie": 32,
+            "UMM/ Radiologie und Nuklearmedizin": 39
+          }
+        }
+      }
+    },
+    {
+      "name": "lung cancer C34",
+      "query": {
+        "kind": "exists",
+        "scope": "diagnosis",
+        "operand": {
+          "kind": "values",
+          "field": "code",
+          "values": [
+            "C34"
+          ]
+        }
+      },
+      "expected": {
+        "counts": {
+          "patients": 10
+        },
+        "stratifiers": {}
+      }
+    },
+    {
+      "name": "chemotherapy",
+      "query": {
+        "kind": "exists",
+        "scope": "procedure",
+        "operand": {
+          "kind": "values",
+          "field": "code",
+          "values": [
+            "8-542"
+          ]
+        }
+      },
+      "expected": {
+        "counts": {
+          "patients": 12
+        },
+        "stratifiers": {}
+      }
+    },
+    {
+      "name": "blood specimens",
+      "query": {
+        "kind": "exists",
+        "scope": "specimen",
+        "operand": {
+          "kind": "values",
+          "field": "type",
+          "values": [
+            "Blood"
+          ]
+        }
+      },
+      "expected": {
+        "counts": {
+          "patients": 24
+        },
+        "stratifiers": {
+          "specimen_subtype": {
+            "PB - MCs": 6,
+            "PB - Serum": 4,
+            "PB - cf Plasma": 8
+          }
+        }
+      }
+    },
+    {
+      "name": "PRINCIPAL study",
+      "query": {
+        "kind": "subject",
+        "operand": {
+          "kind": "values",
+          "field": "study",
+          "values": [
+            "ResearchStudy/dhki-study-421dae3bc024b21"
+          ]
+        }
+      },
+      "expected": {
+        "counts": {
+          "patients": 47
+        },
+        "stratifiers": {}
+      }
+    },
+    {
+      "name": "PET with FDG",
+      "query": {
+        "kind": "exists",
+        "scope": "procedure",
+        "operand": {
+          "kind": "values",
+          "field": "tracer",
+          "values": [
+            "FDG"
+          ]
+        }
+      },
+      "expected": {
+        "counts": {
+          "patients": 21
+        },
+        "stratifiers": {}
+      }
+    },
+    {
+      "name": "deceased",
+      "query": {
+        "kind": "subject",
+        "operand": {
+          "kind": "values",
+          "field": "deceased",
+          "values": [
+            "true"
+          ]
+        }
+      },
+      "expected": {
+        "counts": {
+          "patients": 27
+        },
+        "stratifiers": {}
+      }
+    },
+    {
+      "name": "urology department",
+      "query": {
+        "kind": "subject",
+        "operand": {
+          "kind": "values",
+          "field": "department",
+          "values": [
+            "UMM/ Klinik für Urologie"
+          ]
+        }
+      },
+      "expected": {
+        "counts": {
+          "patients": 32
+        },
+        "stratifiers": {}
+      }
+    },
+    {
+      "name": "women",
+      "query": {
+        "kind": "subject",
+        "operand": {
+          "kind": "values",
+          "field": "gender",
+          "values": [
+            "female"
+          ]
+        }
+      },
+      "expected": {
+        "counts": {
+          "patients": 35
+        },
+        "stratifiers": {}
+      }
+    }
+  ]
+}
