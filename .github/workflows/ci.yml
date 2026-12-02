@@ -70,7 +70,6 @@ jobs:
             --device /dev/fuse --device /dev/net/tun \
             --security-opt label=disable --security-opt unmask=ALL \
             -v ./auth.json:/home/podman/.docker/config.json:ro \
-\
             headlights "${{ matrix.project }}"
 
       - name: Test
