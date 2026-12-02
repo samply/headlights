@@ -1,0 +1,16 @@
+{
+  "siteMappings": {
+    "biobank-a": {
+      "displayName": "Biobank A",
+      "collectionId": "bbmri-eric:ID:DE_BIOBANK_A:collection:general"
+    },
+    "biobank-b": {
+      "displayName": "Biobank B",
+      "collectionId": "bbmri-eric:ID:DE_BIOBANK_B:collection:general"
+    }
+  },
+  "negotiateOptions": {
+    "url": "http://localhost:8090/api/v3/requests",
+    "authorizationHeader": ""
+  }
+}

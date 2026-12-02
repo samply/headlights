@@ -1,0 +1,14 @@
+[
+  {
+    "SubjectId": "researcher",
+    "Username": "Researcher",
+    "Password": "researcher",
+    "Claims": [
+      { "Type": "name", "Value": "Test Researcher", "ValueType": "string" },
+      { "Type": "given_name", "Value": "Test", "ValueType": "string" },
+      { "Type": "family_name", "Value": "Researcher", "ValueType": "string" },
+      { "Type": "preferred_username", "Value": "Test Researcher", "ValueType": "string" },
+      { "Type": "email", "Value": "researcher@test.invalid", "ValueType": "string" }
+    ]
+  }
+]

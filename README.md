@@ -10,8 +10,7 @@ Each project is one Docker Compose template, `<project>/compose.yaml.j2`. The
 | Project | Explorers | Sites |
 |---|---|---|
 | `dktk` | lens3, lens2 (DKTK explorer) | one, with generated test patients from obds2fhir's test data generator |
-| `dhki` | lens3, lens2 (DHKI explorer) | one, empty by default |
-| `bbmri` | lens2 (Sample Locator) with prism | `bbmri` with bbmri-fhir-gen data, `miabis` with MIABIS-on-FHIR data |
+| `bbmri` | lens2 (Sample Locator) with prism, handing over to the Negotiator | `bbmri` and `miabis` with fixed BBMRI.de and MIABIS-on-FHIR test patients, `generated` with bbmri-fhir-gen data, and `biobank-a` and `biobank-b` for the Negotiator handoff |
 | `eucaim` | lens2 (EUCAIM explorer) | `chaimeleon` and `procanceri`, each answering with canned OMOP responses |
 | `siorgp` | the organoid dashboard (public and internal) | one, with Blaze and its SQL tables (fhir2sql) |
 | `mnpoc` | lens3 | none: it queries YAASB, which is not part of the stack yet |
@@ -95,8 +94,8 @@ A site's Blaze is filled by `load-<blaze>` (`lib/blaze.j2`) from test data:
 
 - a directory in the project, or
 - a volume, filled by a one-shot service of the same name that writes the test
-  data and exits. It can copy it out of an image (dhki), generate it (dktk,
-  bbmri), or download it.
+  data and exits. It can copy it out of an image, generate it (dktk, bbmri), or
+  download it.
 
 Either way, the test data looks like this:
 
@@ -154,6 +153,21 @@ The `expected` test (`tests.expected()`) runs each case of a site's
 - Mind answers relative to today, such as ages: they change while the data
   doesn't, and the test would start failing on its own.
 
+## Image versions
+
+Image versions used in headlights follow a convention that depends on what the
+image is for:
+
+- **Deployed software**: anything that also runs in a real deployment. It uses
+  the version that deployment uses, so the stack simulates it and tracks its
+  updates. The version is set in an `images.<kind>` of a `defaults.yaml`, never
+  in a template, so a config file can change it.
+- **Helpers**: what only headlights needs, such as test runners, data loaders
+  and stand-ins for external services. They use their newest release, written
+  into the template, e.g. `alpine:latest` or `node:alpine`.
+- **Playwright**: an exact version, set once for all of headlights in
+  `playwright_version` of `defaults.yaml`.
+
 ## Container
 
 The image built from `Containerfile` runs one project on its own podman, so
@@ -176,6 +190,11 @@ podman exec dktk headlights dktk test
 The stack's ports are published inside the container only; publish the ones
 you need with `-p`. The container applies an optional `/config.yaml`, and passes
 any further arguments to `docker compose` instead of `up`.
+
+podman schedules health checks with systemd, which the container lacks, so its
+entrypoint runs every container's health check itself every 5 seconds,
+regardless of the check's own `interval`. Without that, no service would turn
+healthy and `depends_on` with `condition: service_healthy` would wait forever.
 
 - Services on the real host: give them `omit: true`. The stack reaches
   `host.docker.internal:<port>` on the real host for every port it doesn't

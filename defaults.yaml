@@ -16,6 +16,8 @@ images:
   focus: main
   blaze: "1.8"
 
+playwright_version: "1.59.1"
+
 # Ports of the services several projects share.
 services:
   lens3:
