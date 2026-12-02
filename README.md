@@ -153,6 +153,21 @@ The `expected` test (`tests.expected()`) runs each case of a site's
 - Mind answers relative to today, such as ages: they change while the data
   doesn't, and the test would start failing on its own.
 
+## Image versions
+
+Image versions used in headlights follow a convention that depends on what the
+image is for:
+
+- **Deployed software**: anything that also runs in a real deployment. It uses
+  the version that deployment uses, so the stack simulates it and tracks its
+  updates. The version is set in an `images.<kind>` of a `defaults.yaml`, never
+  in a template, so a config file can change it.
+- **Helpers**: what only headlights needs, such as test runners, data loaders
+  and stand-ins for external services. They use their newest release, written
+  into the template, e.g. `alpine:latest` or `node:alpine`.
+- **Playwright**: an exact version, set once for all of headlights in
+  `playwright_version` of `defaults.yaml`.
+
 ## Container
 
 The image built from `Containerfile` runs one project on its own podman, so

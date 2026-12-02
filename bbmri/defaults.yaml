@@ -1,6 +1,8 @@
 images:
   lens2: latest
   prism: main
+  negotiator: master
+  postgres: 16-alpine
 
 services:
   prism:

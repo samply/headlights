@@ -99,7 +99,7 @@ services:
 {%- for site in ["biobank-a", "biobank-b"] %}
 
   testdata-{{ site }}:
-    image: node:22-alpine
+    image: node:alpine
     {{ service.head("testdata-" ~ site) }}
     volumes:
       - ./negotiator:/source:ro
@@ -129,7 +129,7 @@ services:
   # One-shot: expands negotiator/model.json into the negotiator-setup
   # volume: the Negotiator database's seed and the OIDC users.
   negotiator-setup:
-    image: node:22-alpine
+    image: node:alpine
     {{ service.head("negotiator-setup") }}
     volumes:
       - ./negotiator:/source:ro
@@ -137,7 +137,7 @@ services:
     command: [node, /source/setup.mjs, /setup]
 
   directory-stub:
-    image: node:22-alpine
+    image: node:alpine
     {{ service.head("directory-stub") }}
     volumes:
       - ./negotiator:/source:ro
@@ -149,7 +149,7 @@ services:
       retries: 12
 
   negotiator-db:
-    image: postgres:16-alpine
+    image: {{ image.ref("postgres", images.postgres) }}
     {{ service.head("negotiator-db") }}
     environment:
       POSTGRES_USER: negotiator
@@ -164,7 +164,7 @@ services:
       retries: 30
 
   negotiator:
-    image: bbmrieric/negotiator:3.23.0
+    image: {{ image.ref("bbmrieric/negotiator", images.negotiator) }}
     {{ service.head("negotiator") }}
     depends_on:
       negotiator-db:
@@ -206,7 +206,7 @@ services:
       retries: 36
 
   negotiator-frontend:
-    image: bbmrieric/negotiator-frontend:3.23.0
+    image: {{ image.ref("bbmrieric/negotiator-frontend", images.negotiator) }}
     {{ service.head("negotiator-frontend") }}
     environment:
       AUTH_URL: http://localhost:4011
@@ -220,7 +220,7 @@ services:
       MATOMO_HOST: MATOMO_HOST_PLACEHOLDER
 
   negotiator-gateway:
-    image: nginx:1.28-alpine
+    image: nginx:alpine
     {{ service.head("negotiator-gateway") }}
     depends_on:
       negotiator:
@@ -236,7 +236,7 @@ services:
       retries: 30
 
   negotiator-oidc:
-    image: ghcr.io/soluto/oidc-server-mock:0.9.2
+    image: ghcr.io/soluto/oidc-server-mock:latest
     platform: linux/amd64
     {{ service.head("negotiator-oidc") }}
     depends_on:
@@ -263,7 +263,7 @@ services:
   # doubles as the discovery-document gate for the Negotiator, and the 24 retries
   # (~2 minutes) cover a slow mock start.
   negotiator-oidc-proxy:
-    image: nginx:1.28-alpine
+    image: nginx:alpine
     {{ service.head("negotiator-oidc-proxy") }}
     depends_on:
       - negotiator-oidc
@@ -277,7 +277,7 @@ services:
 
   test-handoff:
     # Serves literal localhost URLs, which only resolve on the host itself.
-    image: mcr.microsoft.com/playwright:v1.59.1-noble
+    image: mcr.microsoft.com/playwright:v{{ playwright_version }}-noble
     {{ service.head("test-handoff", test=true) }}
     network_mode: host
     # No depends_on, like the shared tests: `compose run` would start the
@@ -302,7 +302,7 @@ services:
         http://localhost:{{ services.lens2.port }}
         http://localhost:{{ services["negotiator-gateway"].port }}
         http://localhost:{{ services.spot.port }}
-        && npm i @playwright/test@1.59.1
+        && npm i @playwright/test@{{ playwright_version }}
         && npx playwright test --config playwright.negotiator.config.ts
 
 volumes:
