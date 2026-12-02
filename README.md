@@ -10,7 +10,7 @@ Each project is one Docker Compose template, `<project>/compose.yaml.j2`. The
 | Project | Explorers | Sites |
 |---|---|---|
 | `dktk` | lens3, lens2 (DKTK explorer) | one, with test patients from `dktk/testdata` |
-| `dhki` | lens3, lens2 (DHKI explorer) | one, empty by default |
+| `dhki` | lens3, lens2 (DHKI explorer) | one, with DHKI-shaped test data generated at startup from `dhki/testdata/generate.py`, checked by `dhki/testdata/expected.json` |
 | `bbmri` | lens2 (Sample Locator) with prism, handing over to the Negotiator | `bbmri` with bbmri-fhir-gen data, `miabis` with MIABIS-on-FHIR data, and two Headlights biobanks with small fixtures |
 | `eucaim` | lens2 (EUCAIM explorer) | `chaimeleon` and `procanceri`, each answering with canned OMOP responses |
 | `siorgp` | the organoid dashboard (public and internal) | one, with Blaze and its SQL tables (fhir2sql) |
@@ -91,17 +91,28 @@ file.
 
 ## Test data
 
-A site's Blaze is filled by `load-<blaze>` (`lib/blaze.j2`), which uploads the
-FHIR bundles (`*.json`, `*.xml`) it is given:
+A site's Blaze is filled by `load-<blaze>` (`lib/blaze.j2`) from test data:
 
-- from a directory in the project, or
-- from a producer: a one-shot service that writes them to a volume and exits.
-  It can copy them out of an image (dhki), generate them (bbmri), or download
-  them.
+- a directory in the project, or
+- a volume, filled by a one-shot service of the same name that writes the test
+  data and exits. It can copy it out of an image (dhki), generate it
+  (bbmri), or download it.
 
-The loader stores a hash of the bundles in Blaze. On the next `up` it skips
-loading when nothing changed, and empties Blaze and loads again when something
-did.
+Either way, the test data looks like this:
+
+```
+bundles/        FHIR bundles (*.json, *.xml) uploaded to Blaze
+expected.json   optional: queries and the answers they must give, see Tests
+```
+
+- For fast loading, write transaction bundles of about 1000 resources:
+  Blaze handles the entries of a batch bundle one by one, which is much slower.
+- No conditional writes such as `ifNoneMatch`: the loader empties Blaze by
+  deleting, and Blaze counts deleted resources as existing, so the data would
+  load once but fail on every later change.
+- For fast restarts, the same inputs should give the same files, e.g. by a
+  seed. Then the loader skips loading. A generator should also skip
+  regenerating when its inputs haven't changed since its last run.
 
 ## Tests
 
@@ -114,8 +125,34 @@ did.
 
 A test is a service in the `test` profile, so `up` leaves it out. Its exit code
 is the result. A test retries its check with `lib/tests/retry.sh` until the
-part of the stack it exercises works, so it can start right after `up`. Tests
-that several projects share are macros in `lib/tests.j2`.
+part of the stack it exercises works, so it can start right after `up`. Tests that
+several projects share are macros in `lib/tests.j2`.
+
+### Expected answers
+
+The `expected` test (`tests.expected()`) runs each case of a site's
+`expected.json` through lens3's API and compares the site's answer with it:
+
+```json
+{
+  "cases": [
+    {
+      "name": "all patients",
+      "query": { "kind": "match-all" },
+      "expected": {
+        "counts": { "patients": 9269 },
+        "stratifiers": { "gender": { "female": 4618, "male": 4463, "unknown": 188 } }
+      }
+    }
+  ]
+}
+```
+
+- `query` is the `expression` lens3's `POST /api/lens/query` takes.
+- `expected` has the shape of a site's result. Only the counts and stratifiers
+  it names are compared; a stratifier it names must match exactly.
+- Mind answers relative to today, such as ages: they change while the data
+  doesn't, and the test would start failing on its own.
 
 ## Negotiator
 

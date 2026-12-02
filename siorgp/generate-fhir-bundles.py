@@ -211,6 +211,6 @@ def write_json_files(patient_file, observation_file):
 script_dir = os.path.dirname(os.path.abspath(__file__))
 
 write_json_files(
-    os.path.join(script_dir, "testdata/patient.json"),
-    os.path.join(script_dir, "testdata/observation.json"),
+    os.path.join(script_dir, "testdata/bundles/patient.json"),
+    os.path.join(script_dir, "testdata/bundles/observation.json"),
 )

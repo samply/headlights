@@ -81,7 +81,8 @@ test('write-bundles writes each site\'s bundle and rejects unknown sites', async
         { stdio: 'ignore' });
       const [code] = await once(child, 'exit');
       assert.equal(code, 0);
-      const written = JSON.parse(readFileSync(join(destination, `${site.id}.json`), 'utf8'));
+      // lib/testdata/load.sh uploads only what is in bundles/
+      const written = JSON.parse(readFileSync(join(destination, 'bundles', `${site.id}.json`), 'utf8'));
       assert.deepEqual(written, fhirBundle(site));
     } finally {
       rmSync(destination, { recursive: true, force: true });
