@@ -24,48 +24,10 @@ export function fhirBundle(site) {
   };
 }
 
-export function locatorOptions() {
-  return {
-    siteMappings: Object.fromEntries(sites.map(site => [site.id, {
-      displayName: site.biobankName, collectionId: site.fallbackCollection,
-    }])),
-    negotiateOptions: {
-      url: 'http://localhost:8090/api/v3/requests',
-      // Negotiator 3.23 accepts discovery handoffs without authentication; OIDC follows on redirect.
-      authorizationHeader: '',
-    },
-  };
-}
-
 export function directoryCollections(ids) {
   return sites.flatMap(site => site.collections
     .filter(collection => ids.includes(collection.id))
     .map(collection => ({ id: collection.id, biobank: { name: site.biobankName, country: { name: 'DE' } } })));
-}
-
-/**
- * The collection IDs Lens is expected to hand over for a scenario: the Custodian
- * collections of the specimens matching the scenario's filter, plus the siteMappings
- * fallback when a site has no matching specimens or any matching specimen without a
- * Custodian. fixtures.test.mjs checks this against each scenario's literal
- * expectedCollectionIds, so a mapping mistake here cannot silently reach the pipeline.
- */
-export function expectedHandoffIds(scenario) {
-  const ids = [];
-  for (const site of sites) {
-    if (!scenario.selected.includes(site.id)) continue;
-    const matching = site.specimenCollections.filter(
-      specimen => scenario.filterSampleType === null || specimen.type === scenario.filterSampleType,
-    );
-    const custodianIds = [...new Set(matching
-      .map(specimen => specimen.collection)
-      .filter(collection => collection !== null)
-      .map(collection => site.collections[collection].id))];
-    const needsFallback =
-      matching.length === 0 || matching.some(specimen => specimen.collection === null);
-    ids.push(...custodianIds, ...(needsFallback ? [site.fallbackCollection] : []));
-  }
-  return ids;
 }
 
 export function seedSql() {

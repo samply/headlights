@@ -185,14 +185,10 @@ test reads it from `LOCATOR_URL`. The gateway's 8090 and the OIDC provider's
 Locator too, but only the Headlights biobanks are known to the Negotiator.
 
 `bbmri/negotiator/fixtures.json` is the single source of truth for the FHIR
-data of both Headlights biobanks, the Locator's site mappings and negotiation
-options, the Directory metadata, the Negotiator's seed migration, and the four
-test scenarios. Its site IDs must match `headlights_sites` in
-`bbmri/compose.yaml.j2`. The fixture contract is checked without Docker:
-
-```bash
-node --test bbmri/negotiator/fixtures.test.mjs
-```
+data of both Headlights biobanks, the Directory metadata, the Negotiator's seed
+migration, and the four test scenarios. Its site IDs must match
+`headlights_sites` in `bbmri/compose.yaml.j2`, and its sites' names and fallback
+collections must match `bbmri/negotiator/locator-options.json`.
 
 The browser test runs the four scenarios in Chromium, Firefox, and WebKit, one
 worker at a time: `setup.mjs` mints one OIDC user per browser, scenario, and
@@ -218,9 +214,7 @@ reset was skipped, not that the fixtures are broken.
 The Locator runs from its published image. The template passes it
 `negotiator/locator-options.json` as `PUBLIC_LENS_OPTIONS` (the Headlights
 sites' mappings and the local Negotiator) and points `DIRECTORY_GRAPHQL_ENDPOINT`
-at the Directory fixture. `fixtures.test.mjs` checks the options file against
-`fixtures.json`; after changing the sites, regenerate it from `locatorOptions()`
-in `fixtures.mjs`.
+at the Directory fixture.
 
 ## Container
 

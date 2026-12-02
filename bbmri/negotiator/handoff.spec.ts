@@ -19,7 +19,7 @@ interface ScenarioFixture {
   filterSampleType: string | null;
   /** Display label for `filterSampleType`, required whenever the filter is set. */
   filterLabel?: string;
-  /** The collection IDs the handoff must carry; fixtures.test.mjs validates them against the fixture data. */
+  /** The collection IDs the handoff must carry. */
   expectedCollectionIds: string[];
 }
 

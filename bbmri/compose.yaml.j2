@@ -28,9 +28,10 @@ services:
       # The browser reaches Spot through the host, so this URL is literal
       PUBLIC_SPOT_URL: http://localhost:{{ services.spot.port }}
       PUBLIC_ENVIRONMENT: test
-      # Merged shallowly over options-test.json: the Headlights sites' mappings
-      # and the local Negotiator. fixtures.test.mjs checks the file against
-      # fixtures.json.
+      # Merged shallowly over options-test.json: the Headlights sites' mappings,
+      # which must match negotiator/fixtures.json, and the local Negotiator.
+      # Negotiator 3.23 accepts discovery handoffs without authentication, so
+      # authorizationHeader is empty; OIDC follows on the redirect.
       PUBLIC_LENS_OPTIONS: {% filter trim | tojson %}{% include "negotiator/locator-options.json" %}{% endfilter %}
       DIRECTORY_GRAPHQL_ENDPOINT: http://directory-fixture:8070/graphql
     healthcheck:
