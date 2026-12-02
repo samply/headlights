@@ -1,6 +1,8 @@
 images:
   lens2: latest
   prism: main
+  negotiator: master
+  postgres: 16-alpine
 
 services:
   prism:
@@ -11,9 +13,24 @@ services:
     port: 28083
   proxy-generated:
     port: 28084
+  proxy-biobank-a:
+    port: 28085
+  proxy-biobank-b:
+    port: 28086
   blaze-bbmri:
     port: 28090
   blaze-miabis:
     port: 28091
   blaze-generated:
     port: 28092
+  blaze-biobank-a:
+    port: 28093
+  blaze-biobank-b:
+    port: 28094
+  # The two Negotiator services the browser uses. Fixed: 8090 is baked into the
+  # gateway's nginx.conf and the OIDC redirect URIs, 4011 into the tokens'
+  # issuer and the OIDC proxy.
+  negotiator-gateway:
+    port: 8090
+  negotiator-oidc:
+    port: 4011
