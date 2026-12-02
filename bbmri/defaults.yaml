@@ -11,7 +11,6 @@ services:
     port: 28083
   proxy-generated:
     port: 28084
-  # The Negotiator's biobanks, from negotiator/model.json
   proxy-biobank-a:
     port: 28085
   proxy-biobank-b:

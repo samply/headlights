@@ -14,9 +14,7 @@
 {% import "../lib/beam.j2" as beam %}
 {% import "../lib/blaze.j2" as blaze %}
 {% import "../lib/tests.j2" as tests %}
-{#- The Negotiator's biobanks; their IDs must match negotiator/model.json -#}
-{% set negotiator_sites = ["biobank-a", "biobank-b"] %}
-{% set sites = (["bbmri", "miabis", "generated"] + negotiator_sites) | join(",") %}
+{% set sites = "bbmri,miabis,generated,biobank-a,biobank-b" %}
 services:
   lens2:
     image: {{ image.ref("samply/bbmri-sample-locator", images.lens2) }}
@@ -86,19 +84,6 @@ services:
       CQL_FLAVOUR: miabis
 {%- endif %}
 {{ blaze.server("blaze-" ~ site) }}
-{%- if site in negotiator_sites %}
-
-  # Writes the site's FHIR bundle into a volume of its own name, which
-  # the loader below uploads
-  testdata-{{ site }}:
-    image: node:22-alpine
-    {{ service.head("testdata-" ~ site) }}
-    volumes:
-      - ./negotiator:/source:ro
-      - testdata-{{ site }}:/testdata
-    command: [node, /source/write-bundles.mjs, {{ site | tojson }}, /testdata]
-{{ blaze.loader("blaze-" ~ site, source="testdata-" ~ site) }}
-{%- endif %}
 {%- endfor %}
 
   testdata-generated:
@@ -111,6 +96,17 @@ services:
 {{ blaze.loader("blaze-bbmri", source="./testdata/bbmri") }}
 {{ blaze.loader("blaze-miabis", source="./testdata/miabis") }}
 {{ blaze.loader("blaze-generated", source="testdata-generated") }}
+{%- for site in ["biobank-a", "biobank-b"] %}
+
+  testdata-{{ site }}:
+    image: node:22-alpine
+    {{ service.head("testdata-" ~ site) }}
+    volumes:
+      - ./negotiator:/source:ro
+      - testdata-{{ site }}:/testdata
+    command: [node, /source/write-bundles.mjs, {{ site | tojson }}, /testdata]
+{{ blaze.loader("blaze-" ~ site, source="testdata-" ~ site) }}
+{%- endfor %}
 
 {{ beam.network({"central": ["spot", "prism"], "bbmri": ["focus"], "miabis": ["focus"], "generated": ["focus"], "biobank-a": ["focus"], "biobank-b": ["focus"]}) }}
 
@@ -313,8 +309,7 @@ volumes:
 {{ beam.volumes() }}
 {{- blaze.volumes() }}
   testdata-generated:
-{%- for site in negotiator_sites %}
-  testdata-{{ site }}:
-{%- endfor %}
+  testdata-biobank-a:
+  testdata-biobank-b:
   negotiator-setup:
   negotiator-db:
