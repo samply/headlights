@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-export const { sites, scenarios } = JSON.parse(readFileSync(new URL('./fixtures.json', import.meta.url)));
+export const { sites, scenarios } = JSON.parse(readFileSync(new URL('./model.json', import.meta.url)));
 
 export function fhirBundle(site) {
   const patient = {
@@ -34,9 +34,9 @@ export function seedSql() {
   // Writes Negotiator's internal schema directly, which couples the seed to its migrations:
   // fixed IDs (discovery_service 10, organizations 10+, resources 100+), and access_form_id 1
   // assumed to exist from the upstream classpath migrations. A Negotiator upgrade that
-  // changes this schema breaks Negotiator startup in a way that looks like a fixture bug.
+  // changes this schema breaks Negotiator startup in a way that looks like a bug in the seed.
   // Seeding through the admin API after startup would avoid the coupling but needs
-  // authentication plumbing the fixture pipeline deliberately does not have.
+  // authentication plumbing this setup deliberately does not have.
   const sql = value => `'${value.replaceAll("'", "''")}'`;
   const statements = [
     // Negotiator's discovery-service lookup strips the port from the Locator URL.

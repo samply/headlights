@@ -2,17 +2,17 @@
     bbmri and miabis with fixed test patients in the BBMRI.de and the
     MIABIS-on-FHIR format (focus with CQL_FLAVOUR=miabis), generated with data
     from bbmri-fhir-gen, and the two small Headlights biobanks from
-    negotiator/fixtures.json. The Locator hands selections over to Negotiator
+    negotiator/model.json. The Locator hands selections over to Negotiator
     3.23 with its real frontend, PostgreSQL database and OIDC provider, and a
     browser test (profile `test`) drives the complete handoff, including the
-    OIDC login. Only the Directory metadata is a fixture. -#}
+    OIDC login. Only the Directory metadata is a stub. -#}
 {% import "../lib/net.j2" as net %}
 {% import "../lib/service.j2" as service %}
 {% import "../lib/image.j2" as image %}
 {% import "../lib/beam.j2" as beam %}
 {% import "../lib/blaze.j2" as blaze %}
 {% import "../lib/tests.j2" as tests %}
-{#- The Headlights biobanks' IDs must match negotiator/fixtures.json -#}
+{#- The Headlights biobanks' IDs must match negotiator/model.json -#}
 {% set headlights_sites = ["biobank-a", "biobank-b"] %}
 {% set sites = (["bbmri", "miabis", "generated"] + headlights_sites) | join(",") %}
 services:
@@ -20,7 +20,7 @@ services:
     image: {{ image.ref("samply/bbmri-sample-locator", images.lens2) }}
     {{ service.head("lens2") }}
     depends_on:
-      directory-fixture:
+      directory-stub:
         condition: service_healthy
     environment:
       HOST: 0.0.0.0
@@ -29,11 +29,11 @@ services:
       PUBLIC_SPOT_URL: http://localhost:{{ services.spot.port }}
       PUBLIC_ENVIRONMENT: test
       # Merged shallowly over options-test.json: the Headlights sites' mappings,
-      # which must match negotiator/fixtures.json, and the local Negotiator.
+      # which must match negotiator/model.json, and the local Negotiator.
       # Negotiator 3.23 accepts discovery handoffs without authentication, so
       # authorizationHeader is empty; OIDC follows on the redirect.
       PUBLIC_LENS_OPTIONS: {% filter trim | tojson %}{% include "negotiator/locator-options.json" %}{% endfilter %}
-      DIRECTORY_GRAPHQL_ENDPOINT: http://directory-fixture:8070/graphql
+      DIRECTORY_GRAPHQL_ENDPOINT: http://directory-stub:8070/graphql
     healthcheck:
       test: [CMD, node, -e, "fetch('http://localhost:{{ services.lens2.port }}/search').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
       interval: 5s
@@ -86,16 +86,16 @@ services:
 {{ blaze.server("blaze-" ~ site) }}
 {%- if site in headlights_sites %}
 
-  # Writes the site's FHIR fixture bundle into a volume of its own name, which
+  # Writes the site's FHIR bundle into a volume of its own name, which
   # the loader below uploads
-  fixtures-{{ site }}:
+  testdata-{{ site }}:
     image: node:22-alpine
-    {{ service.head("fixtures-" ~ site) }}
+    {{ service.head("testdata-" ~ site) }}
     volumes:
       - ./negotiator:/source:ro
-      - fixtures-{{ site }}:/fixtures
-    command: [node, /source/write-bundles.mjs, {{ site | tojson }}, /fixtures]
-{{ blaze.loader("blaze-" ~ site, source="fixtures-" ~ site) }}
+      - testdata-{{ site }}:/testdata
+    command: [node, /source/write-bundles.mjs, {{ site | tojson }}, /testdata]
+{{ blaze.loader("blaze-" ~ site, source="testdata-" ~ site) }}
 {%- endif %}
 {%- endfor %}
 
@@ -128,22 +128,22 @@ services:
   # the redirect URIs and the tokens' issuer: the gateway on 8090 and the OIDC
   # provider on 4011.
 
-  # One-shot: expands negotiator/fixtures.json into the negotiator-fixtures
+  # One-shot: expands negotiator/model.json into the negotiator-setup
   # volume: the Negotiator database's seed and the OIDC users.
-  negotiator-fixtures:
+  negotiator-setup:
     image: node:22-alpine
-    {{ service.head("negotiator-fixtures") }}
+    {{ service.head("negotiator-setup") }}
     volumes:
       - ./negotiator:/source:ro
-      - negotiator-fixtures:/fixtures
-    command: [node, /source/setup.mjs, /fixtures]
+      - negotiator-setup:/setup
+    command: [node, /source/setup.mjs, /setup]
 
-  directory-fixture:
+  directory-stub:
     image: node:22-alpine
-    {{ service.head("directory-fixture") }}
+    {{ service.head("directory-stub") }}
     volumes:
-      - ./negotiator:/fixtures:ro
-    command: [node, /fixtures/directory.mjs]
+      - ./negotiator:/source:ro
+    command: [node, /source/directory.mjs]
     healthcheck:
       test: [CMD, node, -e, "fetch('http://localhost:8070/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
       interval: 5s
@@ -171,7 +171,7 @@ services:
     depends_on:
       negotiator-db:
         condition: service_healthy
-      negotiator-fixtures:
+      negotiator-setup:
         condition: service_completed_successfully
       # The JWT decoder fetches its keys lazily, but Negotiator must be able to introspect
       # tokens from the first request onwards, so the proxy's health check gates Negotiator
@@ -181,7 +181,7 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: dev
       SPRING_DATASOURCE_URL: jdbc:postgresql://negotiator-db:5432/negotiator
-      SPRING_FLYWAY_LOCATIONS: classpath:db/migration/,filesystem:/fixtures
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration/,filesystem:/setup
       # Negotiator's JwtDecoderConfig requires an opaque-token introspection endpoint and puts it
       # in front of the issuer validator, so it cannot simply be dropped. It is pointed at a proxy
       # rather than at the mock directly, because the mock derives the issuer it accepts from the
@@ -199,7 +199,7 @@ services:
       NEGOTIATOR_NOTIFICATION_REMINDER_CRON_EXPRESSION: "-"
       SYNCHRONIZATION_FREQUENCY: "-"
     volumes:
-      - negotiator-fixtures:/fixtures:ro
+      - negotiator-setup:/setup:ro
     healthcheck:
       test: [CMD, curl, -f, http://localhost:8081/api/actuator/health]
       interval: 5s
@@ -242,7 +242,7 @@ services:
     platform: linux/amd64
     {{ service.head("negotiator-oidc") }}
     depends_on:
-      negotiator-fixtures:
+      negotiator-setup:
         condition: service_completed_successfully
     environment:
       # Listens on its published port 1:1, so the proxy can pass for it.
@@ -255,10 +255,10 @@ services:
       API_RESOURCES_INLINE: '[{"Name":"https://negotiator.bbmri-eric.eu","Scopes":["some-app-scope-1"],"ApiSecrets":["negotiator-secret"]}]'
       IDENTITY_RESOURCES_INLINE: '[{"Name":"permissions","ClaimTypes":["eduperson_entitlement"]}]'
       CLIENTS_CONFIGURATION_PATH: /config/clients.json
-      USERS_CONFIGURATION_PATH: /fixtures/users.json
+      USERS_CONFIGURATION_PATH: /setup/users.json
     volumes:
       - ./negotiator/oidc:/config:ro
-      - negotiator-fixtures:/fixtures:ro
+      - negotiator-setup:/setup:ro
 
   # Re-presents the OIDC mock under the issuer the tokens were actually minted for. See
   # negotiator/oidc-proxy.conf for why this cannot be a direct connection. Its health check
@@ -312,7 +312,7 @@ volumes:
 {{- blaze.volumes() }}
   testdata-generated:
 {%- for site in headlights_sites %}
-  fixtures-{{ site }}:
+  testdata-{{ site }}:
 {%- endfor %}
-  negotiator-fixtures:
+  negotiator-setup:
   negotiator-db:

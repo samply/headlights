@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
-import { directoryCollections } from './fixtures.mjs';
+import { directoryCollections } from './model.mjs';
 
-// Only the Directory metadata lookup is a fixture; search and negotiation use real services.
+// Only the Directory metadata lookup is a stub; search and negotiation use real services.
 createServer(async (request, response) => {
   if (request.method === 'GET' && request.url === '/health') {
     response.end('ok');

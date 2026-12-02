@@ -1,18 +1,18 @@
 import { test, expect } from '@playwright/test';
-import fixtures from './fixtures.json';
+import model from './model.json';
 
-interface SpecimenFixture { collection: number | null; type: string; }
+interface SpecimenCollection { collection: number | null; type: string; }
 
-interface SiteFixture {
+interface Site {
   id: string;
   biobankId: string;
   biobankName: string;
   collections: { id: string; name: string }[];
   fallbackCollection: string;
-  specimenCollections: SpecimenFixture[];
+  specimenCollections: SpecimenCollection[];
 }
 
-interface ScenarioFixture {
+interface Scenario {
   name: string;
   selected: string[];
   deselected: string[];
@@ -23,21 +23,21 @@ interface ScenarioFixture {
   expectedCollectionIds: string[];
 }
 
-const { sites, scenarios } = fixtures as { sites: SiteFixture[]; scenarios: ScenarioFixture[] };
+const { sites, scenarios } = model as { sites: Site[]; scenarios: Scenario[] };
 const negotiatorOrigin = 'http://localhost:8090';
 // Set by the test-handoff service from the Locator's configured port
 const locatorOrigin = process.env.LOCATOR_URL;
 const requestEndpoint = `${negotiatorOrigin}/api/v3/requests`;
 
 /** Specimens per site matching the scenario's filter, as the results table should show them. */
-function expectedSpecimenCount(site: SiteFixture, scenario: ScenarioFixture): number {
+function expectedSpecimenCount(site: Site, scenario: Scenario): number {
   return site.specimenCollections.filter(
     specimen => scenario.filterSampleType === null || specimen.type === scenario.filterSampleType,
   ).length;
 }
 
 /** Lens query for a sample-type filter, shaped like the query builder's output. */
-function sampleTypeQuery(scenario: ScenarioFixture) {
+function sampleTypeQuery(scenario: Scenario) {
   if (scenario.filterSampleType === null) return undefined;
   // The `id`/`queryBindId` values are arbitrary per-criterion identifiers shaped after the
   // query builder's output; the ?query= URL format itself is a Lens internal, not a contract.
@@ -173,7 +173,7 @@ for (const [scenarioIndex, scenario] of scenarios.entries()) {
     }
     await page.locator('.analytics-notice').getByRole('button', { name: 'Close', exact: true }).click();
 
-    // Assert the rendered resource set, not merely the HTTP handoff. Names are unique fixture labels.
+    // Assert the rendered resource set, not merely the HTTP handoff. Names are unique labels from model.json.
     const resources = page.locator('.resources-list-item');
     await expect(async () => {
       const rendered = await resources.evaluateAll(items => items.map(item => ({
