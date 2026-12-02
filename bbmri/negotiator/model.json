@@ -2,14 +2,14 @@
   "sites": [
     {
       "id": "biobank-a",
-      "biobankId": "bbmri-eric:ID:DE_HEADLIGHTS_A",
-      "biobankName": "Headlights Biobank A",
+      "biobankId": "bbmri-eric:ID:DE_BIOBANK_A",
+      "biobankName": "Biobank A",
       "collections": [
-        { "id": "bbmri-eric:ID:DE_HEADLIGHTS_A:collection:plasma", "name": "Headlights Plasma" },
-        { "id": "bbmri-eric:ID:DE_HEADLIGHTS_A:collection:tissue", "name": "Headlights Tissue" },
-        { "id": "bbmri-eric:ID:DE_HEADLIGHTS_A:collection:reserve", "name": "Headlights Reserve" }
+        { "id": "bbmri-eric:ID:DE_BIOBANK_A:collection:plasma", "name": "Plasma" },
+        { "id": "bbmri-eric:ID:DE_BIOBANK_A:collection:tissue", "name": "Frozen tissue" },
+        { "id": "bbmri-eric:ID:DE_BIOBANK_A:collection:general", "name": "General A" }
       ],
-      "fallbackCollection": "bbmri-eric:ID:DE_HEADLIGHTS_A:collection:reserve",
+      "fallbackCollection": "bbmri-eric:ID:DE_BIOBANK_A:collection:general",
       "specimenCollections": [
         { "collection": 0, "type": "blood-plasma" },
         { "collection": 0, "type": "blood-plasma" },
@@ -18,12 +18,12 @@
     },
     {
       "id": "biobank-b",
-      "biobankId": "bbmri-eric:ID:DE_HEADLIGHTS_B",
-      "biobankName": "Headlights Biobank B",
+      "biobankId": "bbmri-eric:ID:DE_BIOBANK_B",
+      "biobankName": "Biobank B",
       "collections": [
-        { "id": "bbmri-eric:ID:DE_HEADLIGHTS_B:collection:fallback", "name": "Headlights Fallback" }
+        { "id": "bbmri-eric:ID:DE_BIOBANK_B:collection:general", "name": "General B" }
       ],
-      "fallbackCollection": "bbmri-eric:ID:DE_HEADLIGHTS_B:collection:fallback",
+      "fallbackCollection": "bbmri-eric:ID:DE_BIOBANK_B:collection:general",
       "specimenCollections": [
         { "collection": null, "type": "blood-plasma" }
       ]
@@ -36,9 +36,9 @@
       "deselected": [],
       "filterSampleType": null,
       "expectedCollectionIds": [
-        "bbmri-eric:ID:DE_HEADLIGHTS_A:collection:plasma",
-        "bbmri-eric:ID:DE_HEADLIGHTS_A:collection:tissue",
-        "bbmri-eric:ID:DE_HEADLIGHTS_B:collection:fallback"
+        "bbmri-eric:ID:DE_BIOBANK_A:collection:plasma",
+        "bbmri-eric:ID:DE_BIOBANK_A:collection:tissue",
+        "bbmri-eric:ID:DE_BIOBANK_B:collection:general"
       ]
     },
     {
@@ -47,8 +47,8 @@
       "deselected": [],
       "filterSampleType": null,
       "expectedCollectionIds": [
-        "bbmri-eric:ID:DE_HEADLIGHTS_A:collection:plasma",
-        "bbmri-eric:ID:DE_HEADLIGHTS_A:collection:tissue"
+        "bbmri-eric:ID:DE_BIOBANK_A:collection:plasma",
+        "bbmri-eric:ID:DE_BIOBANK_A:collection:tissue"
       ]
     },
     {
@@ -57,7 +57,7 @@
       "deselected": ["biobank-a"],
       "filterSampleType": null,
       "expectedCollectionIds": [
-        "bbmri-eric:ID:DE_HEADLIGHTS_B:collection:fallback"
+        "bbmri-eric:ID:DE_BIOBANK_B:collection:general"
       ]
     },
     {
@@ -67,8 +67,8 @@
       "filterSampleType": "tissue-frozen",
       "filterLabel": "Tissue snap frozen",
       "expectedCollectionIds": [
-        "bbmri-eric:ID:DE_HEADLIGHTS_A:collection:tissue",
-        "bbmri-eric:ID:DE_HEADLIGHTS_B:collection:fallback"
+        "bbmri-eric:ID:DE_BIOBANK_A:collection:tissue",
+        "bbmri-eric:ID:DE_BIOBANK_B:collection:general"
       ]
     }
   ]

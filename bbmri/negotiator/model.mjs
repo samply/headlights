@@ -40,7 +40,7 @@ export function seedSql() {
   const sql = value => `'${value.replaceAll("'", "''")}'`;
   const statements = [
     // Negotiator's discovery-service lookup strips the port from the Locator URL.
-    `INSERT INTO discovery_service (id, url, name) VALUES (10, 'http://localhost', 'Headlights Locator');`,
+    `INSERT INTO discovery_service (id, url, name) VALUES (10, 'http://localhost', 'Sample Locator');`,
   ];
   sites.forEach((site, index) => {
     const organizationId = 10 + index;

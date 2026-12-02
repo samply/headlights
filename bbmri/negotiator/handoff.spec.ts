@@ -100,7 +100,7 @@ for (const [scenarioIndex, scenario] of scenarios.entries()) {
     // starts with every row unchecked, so they stay out of the handoff; the Negotiator knows
     // none of their collections. Fail here, not on the payload, should that default change.
     await expect(table.getByRole('row').filter({ has: page.getByRole('checkbox', { checked: true }) }),
-      'only the selected Headlights biobanks may be checked').toHaveCount(scenario.selected.length);
+      'only the selected biobanks may be checked').toHaveCount(scenario.selected.length);
 
     // Negotiator only lands on /edit/requests/<id> if it turns the request into a draft. Two API
     // calls decide that, and both fail silently in the UI, so a stall is otherwise impossible to

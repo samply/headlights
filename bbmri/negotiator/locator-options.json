@@ -1,12 +1,12 @@
 {
   "siteMappings": {
     "biobank-a": {
-      "displayName": "Headlights Biobank A",
-      "collectionId": "bbmri-eric:ID:DE_HEADLIGHTS_A:collection:reserve"
+      "displayName": "Biobank A",
+      "collectionId": "bbmri-eric:ID:DE_BIOBANK_A:collection:general"
     },
     "biobank-b": {
-      "displayName": "Headlights Biobank B",
-      "collectionId": "bbmri-eric:ID:DE_HEADLIGHTS_B:collection:fallback"
+      "displayName": "Biobank B",
+      "collectionId": "bbmri-eric:ID:DE_BIOBANK_B:collection:general"
     }
   },
   "negotiateOptions": {

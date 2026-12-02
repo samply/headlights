@@ -10,7 +10,7 @@ Each project is one Docker Compose template, `<project>/compose.yaml.j2`. The
 | Project | Explorers | Sites |
 |---|---|---|
 | `dktk` | lens3, lens2 (DKTK explorer) | one, with test patients from `dktk/testdata` |
-| `bbmri` | lens2 (Sample Locator) with prism, handing over to the Negotiator | `bbmri` with bbmri-fhir-gen data, `miabis` with MIABIS-on-FHIR data, and two Headlights biobanks with a few specimens each |
+| `bbmri` | lens2 (Sample Locator) with prism, handing over to the Negotiator | `bbmri` and `miabis` with fixed BBMRI.de and MIABIS-on-FHIR test patients, `generated` with bbmri-fhir-gen data, and `biobank-a` and `biobank-b` for the Negotiator handoff |
 | `eucaim` | lens2 (EUCAIM explorer) | `chaimeleon` and `procanceri`, each answering with canned OMOP responses |
 | `siorgp` | the organoid dashboard (public and internal) | one, with Blaze and its SQL tables (fhir2sql) |
 | `mnpoc` | lens3 | none: it queries YAASB, which is not part of the stack yet |
@@ -152,69 +152,6 @@ The `expected` test (`tests.expected()`) runs each case of a site's
   it names are compared; a stratifier it names must match exactly.
 - Mind answers relative to today, such as ages: they change while the data
   doesn't, and the test would start failing on its own.
-
-## Negotiator
-
-The bbmri stack includes the Negotiator and tests the complete
-Locator-to-Negotiator handoff: the search, the
-selection, the handoff request, the redirect, the OIDC login, and the resulting
-draft in the Negotiator's GUI. Search runs against two small Headlights
-biobanks, `biobank-a` and `biobank-b`, from `bbmri/negotiator/model.json`,
-next to the stack's usual three sites, and only the Directory metadata is a
-stub. Negotiator and its frontend are pinned to 3.23.0 because the
-assertions couple to its handoff API and rendered markup.
-
-```bash
-./headlights bbmri up -d --pull always
-./headlights bbmri test
-```
-
-`test` runs bbmri's own tests and then the browser test. Like the other tests,
-it starts no part of the stack: the browser test waits, for up to 15 minutes,
-until the Locator, the Negotiator, and a Spot query to every site answer, so it
-can run right after `up`, but not without it. Open
-http://localhost:28001/search/, select either or both Headlights biobanks,
-click **Negotiate with biobanks**, and log in as `Researcher` with password
-`researcher`. The Negotiator at http://localhost:8090 turns the handoff into a
-draft. All accounts and data are local and for testing only. Use these localhost URLs
-exactly: the OIDC redirect and the discovery registration depend on them.
-Negotiator strips the port when matching the Locator's origin against the
-seeded `http://localhost`, so the Locator's port is free to change; the browser
-test reads it from `LOCATOR_URL`. The gateway's 8090 and the OIDC provider's
-4011 are fixed, baked into the redirect URIs and the tokens' issuer. The other three sites appear in the
-Locator too, but only the Headlights biobanks are known to the Negotiator.
-
-`bbmri/negotiator/model.json` is the single source of truth for the FHIR
-data of both Headlights biobanks, the Directory metadata, the Negotiator's seed
-migration, and the four test scenarios. Its site IDs must match
-`headlights_sites` in `bbmri/compose.yaml.j2`, and its sites' names and fallback
-collections must match `bbmri/negotiator/locator-options.json`.
-
-The browser test runs the four scenarios in Chromium, Firefox, and WebKit, one
-worker at a time: `setup.mjs` mints one OIDC user per browser, scenario, and
-retry, so Negotiator's automatic draft merging cannot leak between tests, and
-successful tests delete their drafts. Failure artifacts — traces, videos,
-screenshots, the handoff payload, and the report — land in
-`bbmri/test-results/` and `bbmri/playwright-report/`.
-
-Reset with `down -v` before repeating a failed run or after changing `model.json`:
-
-```bash
-./headlights bbmri down -v
-```
-
-That deletes the project's volumes, including the Negotiator's drafts and
-database. With an unchanged model, plain `down` and `up` cycles are fine:
-Flyway re-validates the unchanged seed and the loaders skip unchanged test
-data. Editing `model.json` or `model.mjs` changes the seed's checksum,
-and any database that applied the previous seed then refuses to start with
-`Migration checksum mismatch for migration version 1000` — that means the
-reset was skipped, not that the seed is broken.
-
-The Locator runs from its published image. The template passes it
-`negotiator/locator-options.json` as `PUBLIC_LENS_OPTIONS` (the Headlights
-sites' mappings and the local Negotiator) and points `DIRECTORY_GRAPHQL_ENDPOINT`
-at the Directory stub.
 
 ## Container
 

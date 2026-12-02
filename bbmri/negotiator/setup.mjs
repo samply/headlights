@@ -5,7 +5,7 @@ const destination = process.argv[2];
 if (!destination) throw new Error('Usage: node setup.mjs OUTPUT_DIRECTORY');
 mkdirSync(destination, { recursive: true });
 // A versioned migration runs once per fresh database, after the upstream schema migrations.
-writeFileSync(`${destination}/V1000__headlights.sql`, seedSql());
+writeFileSync(`${destination}/V1000__seed.sql`, seedSql());
 const users = JSON.parse(readFileSync(new URL('./oidc/users.json', import.meta.url)));
 // Separate identities prevent the GUI's automatic draft merging across scenarios and retries.
 // The scenario count comes from model.json, which handoff.spec.ts drives its tests from.

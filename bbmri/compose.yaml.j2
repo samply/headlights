@@ -1,20 +1,22 @@
 {#- BBMRI: the lens2 Sample Locator with spot and prism, querying five sites:
-    bbmri and miabis with fixed test patients in the BBMRI.de and the
-    MIABIS-on-FHIR format (focus with CQL_FLAVOUR=miabis), generated with data
-    from bbmri-fhir-gen, and the two small Headlights biobanks from
-    negotiator/model.json. The Locator hands selections over to Negotiator
-    3.23 with its real frontend, PostgreSQL database and OIDC provider, and a
-    browser test (profile `test`) drives the complete handoff, including the
-    OIDC login. Only the Directory metadata is a stub. -#}
+    - bbmri and miabis: fixed BBMRI.de and MIABIS-on-FHIR test patients
+    - generated: data from bbmri-fhir-gen
+    - biobank-a and biobank-b: small biobanks from negotiator/model.json
+
+    By hand: select Biobank A or B, click "Negotiate with biobanks", and log in
+    as Researcher with password researcher.
+
+    After editing model.json or model.mjs, reset with `down -v`, or the
+    Negotiator fails with "Migration checksum mismatch". -#}
 {% import "../lib/net.j2" as net %}
 {% import "../lib/service.j2" as service %}
 {% import "../lib/image.j2" as image %}
 {% import "../lib/beam.j2" as beam %}
 {% import "../lib/blaze.j2" as blaze %}
 {% import "../lib/tests.j2" as tests %}
-{#- The Headlights biobanks' IDs must match negotiator/model.json -#}
-{% set headlights_sites = ["biobank-a", "biobank-b"] %}
-{% set sites = (["bbmri", "miabis", "generated"] + headlights_sites) | join(",") %}
+{#- The Negotiator's biobanks; their IDs must match negotiator/model.json -#}
+{% set negotiator_sites = ["biobank-a", "biobank-b"] %}
+{% set sites = (["bbmri", "miabis", "generated"] + negotiator_sites) | join(",") %}
 services:
   lens2:
     image: {{ image.ref("samply/bbmri-sample-locator", images.lens2) }}
@@ -28,7 +30,7 @@ services:
       # The browser reaches Spot through the host, so this URL is literal
       PUBLIC_SPOT_URL: http://localhost:{{ services.spot.port }}
       PUBLIC_ENVIRONMENT: test
-      # Merged shallowly over options-test.json: the Headlights sites' mappings,
+      # Merged shallowly over options-test.json: the Negotiator biobanks' mappings,
       # which must match negotiator/model.json, and the local Negotiator.
       # Negotiator 3.23 accepts discovery handoffs without authentication, so
       # authorizationHeader is empty; OIDC follows on the redirect.
@@ -84,7 +86,7 @@ services:
       CQL_FLAVOUR: miabis
 {%- endif %}
 {{ blaze.server("blaze-" ~ site) }}
-{%- if site in headlights_sites %}
+{%- if site in negotiator_sites %}
 
   # Writes the site's FHIR bundle into a volume of its own name, which
   # the loader below uploads
@@ -311,7 +313,7 @@ volumes:
 {{ beam.volumes() }}
 {{- blaze.volumes() }}
   testdata-generated:
-{%- for site in headlights_sites %}
+{%- for site in negotiator_sites %}
   testdata-{{ site }}:
 {%- endfor %}
   negotiator-setup:
