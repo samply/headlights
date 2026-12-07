@@ -1,7 +1,5 @@
 images:
-  # The build of samply/lens3#65, which knows site-a and site-b, until it is
-  # merged. Then back to dktk-explorer-main.
-  lens3: dktk-explorer-pr-65
+  lens3: dktk-explorer-main
   lens2: latest
   testdata: develop
 
