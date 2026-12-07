@@ -2,3 +2,13 @@ images:
   lens3: dktk-explorer-main
   lens2: latest
   testdata: develop
+
+services:
+  proxy-site-a:
+    port: 28082
+  proxy-site-b:
+    port: 28083
+  blaze-site-a:
+    port: 28090
+  blaze-site-b:
+    port: 28091

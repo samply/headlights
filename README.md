@@ -9,7 +9,7 @@ Each project is one Docker Compose template, `<project>/compose.yaml.j2`. The
 
 | Project | Explorers | Sites |
 |---|---|---|
-| `dktk` | lens3, lens2 (DKTK explorer) | one, with generated test patients from obds2fhir's test data generator |
+| `dktk` | lens3, lens2 (DKTK explorer) | `site-a` and `site-b`, each with test patients from obds2fhir's test data generator, from its own seed |
 | `dhki` | lens3 | none: its backend is not part of the stack yet |
 | `bbmri` | lens2 (Sample Locator) with prism, handing over to the Negotiator | `bbmri` and `miabis` with fixed BBMRI.de and MIABIS-on-FHIR test patients, `generated` with bbmri-fhir-gen data, and `biobank-a` and `biobank-b` for the Negotiator handoff |
 | `eucaim` | lens2 (EUCAIM explorer) | `chaimeleon` and `procanceri`, each answering with canned OMOP responses |
@@ -68,13 +68,13 @@ environment (or `<project>/.env`) to the services that need them.
 
 ## Running a service yourself
 
-To run a service yourself, e.g. focus from its repo, leave it out of the stack
+To run a service yourself, e.g. a site's focus from its repo, leave it out of the stack
 with `omit: true`:
 
 ```yaml
 # no-focus.yaml
 services:
-  focus:
+  focus-site-a:
     omit: true
 ```
 
@@ -83,7 +83,7 @@ Then start the stack with that config, and run focus with
 
 ```bash
 ../headlights/headlights -c no-focus.yaml dktk up -d --pull always
-../headlights/headlights -c no-focus.yaml dktk env focus cargo run
+../headlights/headlights -c no-focus.yaml dktk env focus-site-a cargo run
 ```
 
 Without a command, `env` prints that environment instead, e.g. for a `.env`
