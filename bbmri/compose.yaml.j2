@@ -14,7 +14,7 @@
 {% import "../lib/beam.j2" as beam %}
 {% import "../lib/blaze.j2" as blaze %}
 {% import "../lib/tests.j2" as tests %}
-{% set sites = "bbmri,miabis,generated,biobank-a,biobank-b" %}
+{% set sites = ["bbmri", "miabis", "generated", "biobank-a", "biobank-b"] %}
 services:
   lens2:
     image: {{ image.ref("samply/bbmri-sample-locator", images.lens2) }}
@@ -52,7 +52,7 @@ services:
       PRISM_URL: {{ net.url("prism") }}
       TRANSFORM: LENS
       PROJECT: bbmri
-      SITES: {{ sites | tojson }}
+      SITES: {{ sites | join(",") | tojson }}
 
   prism:
     image: {{ image.ref("samply/prism", images.prism) }}
@@ -66,8 +66,8 @@ services:
       API_KEY: {{ beam_secret | tojson }}
       CORS_ORIGIN: any
       PROJECT: bbmri
-      SITES: {{ sites | tojson }}
-{% for site in sites | split(",") %}
+      SITES: {{ sites | join(",") | tojson }}
+{% for site in sites %}
 
   focus-{{ site }}:
     image: {{ image.ref("samply/focus", images.focus) }}
