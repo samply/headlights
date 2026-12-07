@@ -1,11 +1,13 @@
-{#- DKTK: the lens3 explorer and the lens2 DKTK explorer, both querying one local
-    site, focus and a Blaze holding testdata/. -#}
+{#- DKTK: the lens3 explorer and the lens2 DKTK explorer, both querying two local
+    sites, site-a and site-b, each with focus and a Blaze holding test patients
+    generated with its own seed. -#}
 {% import "../lib/net.j2" as net %}
 {% import "../lib/service.j2" as service %}
 {% import "../lib/image.j2" as image %}
 {% import "../lib/beam.j2" as beam %}
 {% import "../lib/blaze.j2" as blaze %}
 {% import "../lib/tests.j2" as tests %}
+{% set sites = ["site-a", "site-b"] %}
 services:
   lens3:
     image: {{ image.ref("ghcr.io/samply/lens3", images.lens3) }}
@@ -41,39 +43,43 @@ services:
       CORS_ORIGIN: any
       TRANSFORM: LENS
       PROJECT: dktk
-      SITES: test
+      SITES: {{ sites | join(",") | tojson }}
+{%- for site in sites %}
 
-  focus:
+  focus-{{ site }}:
     image: {{ image.ref("samply/focus", images.focus) }}
-    {{ service.head("focus") }}
+    {{ service.head("focus-" ~ site) }}
     # Until its proxy is up
     restart: on-failure
     environment:
-      BEAM_PROXY_URL: {{ net.url("proxy-test") }}
-      BEAM_APP_ID_LONG: focus.test.broker
-      PROXY_ID: test.broker
+      BEAM_PROXY_URL: {{ net.url("proxy-" ~ site) }}
+      BEAM_APP_ID_LONG: {{ ("focus." ~ site ~ ".broker") | tojson }}
+      PROXY_ID: {{ (site ~ ".broker") | tojson }}
       API_KEY: {{ beam_secret | tojson }}
-      ENDPOINT_URL: {{ net.url("blaze", "/fhir/") }}
+      ENDPOINT_URL: {{ net.url("blaze-" ~ site, "/fhir/") }}
       OBFUSCATE: "no"
-{{ blaze.server("blaze") }}
+{{ blaze.server("blaze-" ~ site) }}
 
-  testdata:
+  testdata-{{ site }}:
     image: {{ image.ref("ghcr.io/samply/obds2fhir-testdata", images.testdata) }}
-    {{ service.head("testdata") }}
-    command: ["dktk", "--seed", "1", "--out", "/testdata"]
+    {{ service.head("testdata-" ~ site) }}
+    command: ["dktk", "--seed", {{ loop.index | string | tojson }}, "--out", "/testdata"]
     volumes:
-      - testdata:/testdata
-{{ blaze.loader("blaze", source="testdata") }}
+      - testdata-{{ site }}:/testdata
+{{ blaze.loader("blaze-" ~ site, source="testdata-" ~ site) }}
+{%- endfor %}
 
-{{ beam.network({"central": ["lens", "spot"], "test": ["focus"]}) }}
+{{ beam.network({"central": ["lens", "spot"], "site-a": ["focus"], "site-b": ["focus"]}) }}
 
 {{ tests.lens_query("lens3") }}
 
 {{ tests.spot_query("spot") }}
 
-{{ tests.expected("lens3", site="test", source="testdata") }}
+{{ tests.expected("lens3", site="site-a", source="testdata-site-a") }}
 
 volumes:
 {{ beam.volumes() }}
 {{- blaze.volumes() }}
-  testdata:
+{%- for site in sites %}
+  testdata-{{ site }}:
+{%- endfor %}
